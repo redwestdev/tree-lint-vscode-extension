@@ -99,10 +99,12 @@ automatically.
 ## Linting this repository
 
 The repository lints itself: [`tree-lint.config.ts`](./tree-lint.config.ts)
-describes the architecture — `src/` may contain only entry files
-(`extension.ts`, `settings.ts`) and the module directories
-`model`, `runner`, `service`, `ui`, `test`; modules hold plain `.ts` files and
-tests live in `test/` as `*.test.ts`; `resources/` holds the packaged assets.
+describes the architecture with layers and entities. `src` is the code section:
+it may contain only entry files (`extension.ts`, `settings.ts`) and the module
+directories. Each module is its own layer with its own entity — `model`,
+`runner`, `service`, `ui` (plain `.ts` files with per-layer size limits) and
+`test` (only `*.test.ts`); `resources` is the assets layer with the `asset`
+entity.
 
 ```bash
 npm run lint:tree          # fails on errors, warnings pass
