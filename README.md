@@ -96,6 +96,22 @@ with a `tree-lint.config.*` (for example `tree-lint-demo`) with the extension in
 **Automatic** mode and save a file — the Explorer and the Tree-lint panel update
 automatically.
 
+## Linting this repository
+
+The repository lints itself: [`tree-lint.config.ts`](./tree-lint.config.ts)
+describes the architecture — `src/` may contain only entry files
+(`extension.ts`, `settings.ts`) and the module directories
+`model`, `runner`, `service`, `ui`, `test`; modules hold plain `.ts` files and
+tests live in `test/` as `*.test.ts`; `resources/` holds the packaged assets.
+
+```bash
+npm run lint:tree          # fails on errors, warnings pass
+npm run lint:tree:report   # machine-readable report
+```
+
+The same rules run in CI, and the extension (in Automatic mode) scans this
+workspace automatically when it is opened.
+
 ## Packaging
 
 ```bash

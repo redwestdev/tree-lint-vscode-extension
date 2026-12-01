@@ -186,11 +186,14 @@
     "watch:esbuild": "node esbuild.js --watch",
     "watch:tsc": "tsc --noEmit --watch --project tsconfig.json",
     "check-types": "tsc --noEmit",
+    "lint:tree": "tree-lint scan .",
+    "lint:tree:report": "tree-lint scan . --report --group-by path --no-fail-on-error",
     "test": "vitest run",
     "test:watch": "vitest",
     "package": "npm run compile && vsce package"
   },
   "devDependencies": {
+    "@redwestdev/tree-lint": "^0.0.6",
     "@types/node": "^20.14.0",
     "@types/vscode": "^1.90.0",
     "@vscode/vsce": "^3.2.0",
