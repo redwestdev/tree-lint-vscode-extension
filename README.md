@@ -1,0 +1,135 @@
+# Tree-lint VS Code Extension
+
+A VS Code extension that runs [`@redwestdev/tree-lint`](https://github.com/redwestdev/tree-lint)
+and shows project structure violations right inside the editor. It is the VS Code
+counterpart of the
+[`tree-lint-intellij-plugin`](https://github.com/redwestdev/tree-lint-intellij-plugin)
+and follows the same CLI and JSON report contract:
+
+```bash
+tree-lint scan <project> --report --group-by path --no-fail-on-error
+```
+
+## What it does
+
+- **Three lint modes** (Settings → Extensions → Tree-lint):
+  - `Disabled` — the extension is off, all highlighting is cleared;
+  - `Automatic` — everything is detected automatically: the root config is
+    searched from the workspace folder upwards
+    (`tree-lint.config.{ts,js,mjs,mts,json,yaml,yml}`), Node.js comes from
+    `PATH`, and the CLI is resolved as
+    `node_modules/@redwestdev/tree-lint/dist/cli.js` (including monorepos) →
+    `node_modules/.bin/tree-lint` → `tree-lint` from `PATH`. Scans run when the
+    workspace opens, on file save (if the checkbox is on), on file
+    create/rename/delete, and when the config changes;
+  - `Manual` — scans run only on demand via **Tree-lint: Scan Project** (or the
+    **Scan project** button in the Tree-lint panel). This mode exposes the
+    manual fields: `tree-lint` executable, Node.js executable, configuration
+    file, and scan timeout.
+- **Checkboxes**: "Scan the project on file save" and "Show the Tree-lint
+  results view when violations are found" (off by default).
+- **Explorer highlighting**: files and directories with violations — and
+  **every parent folder up to the workspace root** — get a severity-colored
+  badge in the Explorer. Parents use the most severe descendant severity, and
+  their tooltip shows the number of violations inside.
+- **Tree-lint panel**: a violation list (with severity icons, messages and
+  paths), a **Scan project** button and a summary line that shows the detected
+  config name. Clicking a violation opens the file, or reveals the directory in
+  the Explorer.
+- **Problems panel**: violating files are reported as diagnostics, so open
+  files get squiggles in the severity color. A status bar item summarizes the
+  last scan.
+
+## Requirements
+
+- Node.js 18+ on `PATH` (or an explicit path in the Manual mode settings).
+- A `tree-lint.config.*` in the project (created via `tree-lint init`); scans
+  are not possible without it. When no config is found the automatic mode skips
+  the scan silently (a manual scan shows an informational message instead).
+- A `tree-lint` version that supports `--report` (`@redwestdev/tree-lint`
+  0.0.6+; see the contract below).
+
+## CLI contract
+
+The extension does not parse colored output. It runs:
+
+```bash
+tree-lint scan <project> --report --group-by path --no-fail-on-error
+```
+
+and expects the JSON validation report on stdout:
+
+```json
+{
+  "generatedAt": "2026-01-01T00:00:00.000Z",
+  "root": ["src"],
+  "errors": 1,
+  "warnings": 0,
+  "grouped": {
+    "/project/src/components/Ui": {
+      "error": ["Name length is outside the allowed character limits"],
+      "warning": []
+    }
+  }
+}
+```
+
+`--report` suppresses the human-readable output and writes only the report; it
+takes an optional file name, so the project path comes first in the command
+line. `--group-by path` keys violations by their absolute path.
+`--no-fail-on-error` keeps the exit code at zero when violations exist so the
+report is still parsed. If stdout is empty, the extension unwraps the CLI error
+from stderr (`{"error": "..."}`) and shows it, or falls back to the exit code.
+
+Severity comes from the tree-lint config (`type` fields): `error` → red,
+`warning` → yellow; an unexpected severity falls back to blue.
+
+## Development
+
+```bash
+npm install
+npm run compile
+```
+
+Press `F5` to launch the Extension Development Host. To try it, open a project
+with a `tree-lint.config.*` (for example `tree-lint-demo`) with the extension in
+**Automatic** mode and save a file — the Explorer and the Tree-lint panel update
+automatically.
+
+## Packaging
+
+```bash
+npm run package   # produces tree-lint-vscode-0.1.0.vsix
+code --install-extension tree-lint-vscode-0.1.0.vsix
+```
+
+## Testing
+
+```bash
+npm test
+```
+
+Unit tests cover JSON report parsing, severity mapping, config discovery, CLI
+command resolution, and path/ancestor highlighting logic.
+
+## Structure
+
+```text
+src/
+├── model/       # JSON report DTOs + severity logic
+├── runner/      # config discovery, CLI resolution, process run, report parsing
+├── service/     # per-workspace report cache + scan scheduler
+├── ui/          # results view, explorer decorator, diagnostics, status bar
+├── settings.ts  # settings access
+└── extension.ts # activation, commands, multi-root wiring
+```
+
+## Known limitations
+
+- Highlighting lives in the Explorer and the Problems panel; code-level
+  highlighting will arrive together with import analysis.
+- No LSP: tree-lint is a file-tree CLI linter and ships no language server.
+
+## License
+
+[MIT](LICENSE)

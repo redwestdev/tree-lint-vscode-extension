@@ -1,0 +1,202 @@
+{
+  "name": "tree-lint-vscode",
+  "displayName": "Tree-lint",
+  "description": "Runs tree-lint scans for the current project and shows structure violations right inside VS Code.",
+  "version": "0.1.0",
+  "publisher": "redwestdev",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/redwestdev/tree-lint-vscode-extension.git"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Linters"
+  ],
+  "keywords": [
+    "linter",
+    "architecture",
+    "fsd",
+    "deep-tree",
+    "tree-lint"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "tree-lint.scanProject",
+        "title": "Tree-lint: Scan Project",
+        "category": "Tree-lint",
+        "icon": "$(search)",
+        "enablement": "config.tree-lint.mode != disabled"
+      },
+      {
+        "command": "tree-lint.showResults",
+        "title": "Tree-lint: Show Results",
+        "category": "Tree-lint",
+        "icon": "$(list-tree)"
+      },
+      {
+        "command": "tree-lint.revealViolation",
+        "title": "Tree-lint: Reveal Violation",
+        "category": "Tree-lint"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "tree-lint",
+          "title": "Tree-lint",
+          "icon": "resources/tree-lint.svg"
+        }
+      ]
+    },
+    "views": {
+      "tree-lint": [
+        {
+          "id": "tree-lint.results",
+          "name": "Results",
+          "contextualTitle": "Tree-lint"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "tree-lint.scanProject",
+          "when": "view == tree-lint.results",
+          "group": "navigation@1"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "tree-lint.scanProject",
+          "group": "navigation@10"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "tree-lint.revealViolation",
+          "when": "false"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Tree-lint",
+      "properties": {
+        "tree-lint.mode": {
+          "type": "string",
+          "enum": [
+            "disabled",
+            "automatic",
+            "manual"
+          ],
+          "enumDescriptions": [
+            "Disabled — the extension is off, all highlighting is cleared.",
+            "Automatic — the config, Node.js and the CLI are detected automatically; scans run on open, save, file changes and config changes.",
+            "Manual — scans run only on demand via the command or the Tree-lint panel."
+          ],
+          "default": "automatic",
+          "order": 1,
+          "markdownDescription": "Lint mode."
+        },
+        "tree-lint.scanOnSave": {
+          "type": "boolean",
+          "default": true,
+          "order": 2,
+          "markdownDescription": "Scan the project on file save."
+        },
+        "tree-lint.showResultsOnViolations": {
+          "type": "boolean",
+          "default": false,
+          "order": 3,
+          "markdownDescription": "Show the Tree-lint results view when violations are found."
+        },
+        "tree-lint.executablePath": {
+          "type": "string",
+          "default": "",
+          "order": 10,
+          "enablement": "config.tree-lint.mode == manual",
+          "markdownDescription": "Path to the `tree-lint` executable (a `.js` file is run through Node.js). Empty means automatic detection."
+        },
+        "tree-lint.nodePath": {
+          "type": "string",
+          "default": "",
+          "order": 11,
+          "enablement": "config.tree-lint.mode == manual",
+          "markdownDescription": "Path to the Node.js executable. Empty means `node` from `PATH`."
+        },
+        "tree-lint.configPath": {
+          "type": "string",
+          "default": "",
+          "order": 12,
+          "enablement": "config.tree-lint.mode == manual",
+          "markdownDescription": "Path to the configuration file. Empty means automatic detection of `tree-lint.config.*`."
+        },
+        "tree-lint.timeoutSeconds": {
+          "type": "number",
+          "default": 120,
+          "minimum": 1,
+          "maximum": 3600,
+          "order": 13,
+          "enablement": "config.tree-lint.mode == manual",
+          "markdownDescription": "Scan timeout in seconds."
+        }
+      }
+    },
+    "colors": [
+      {
+        "id": "treeLint.error",
+        "description": "Color of tree-lint error violations",
+        "defaults": {
+          "light": "#C75450",
+          "dark": "#DB5860",
+          "highContrast": "#DB5860"
+        }
+      },
+      {
+        "id": "treeLint.warning",
+        "description": "Color of tree-lint warning violations",
+        "defaults": {
+          "light": "#8C6D1F",
+          "dark": "#C9A34C",
+          "highContrast": "#C9A34C"
+        }
+      },
+      {
+        "id": "treeLint.unknown",
+        "description": "Color of tree-lint violations with an unknown severity",
+        "defaults": {
+          "light": "#4A7DB0",
+          "dark": "#6FA3D0",
+          "highContrast": "#6FA3D0"
+        }
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "npm run check-types && node esbuild.js",
+    "watch": "npm-run-all -p watch:esbuild watch:tsc",
+    "watch:esbuild": "node esbuild.js --watch",
+    "watch:tsc": "tsc --noEmit --watch --project tsconfig.json",
+    "check-types": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "package": "npm run compile && vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "@types/vscode": "^1.90.0",
+    "@vscode/vsce": "^3.2.0",
+    "esbuild": "^0.24.0",
+    "npm-run-all": "^4.1.5",
+    "typescript": "^5.5.0",
+    "vitest": "^2.1.0"
+  }
+}
