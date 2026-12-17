@@ -121,6 +121,39 @@ npm run package   # produces tree-lint-vscode-0.1.0.vsix
 code --install-extension tree-lint-vscode-0.1.0.vsix
 ```
 
+## Publishing
+
+The CI workflow runs type-checking, tests, tree-lint and packaging on every
+push and pull request. On a push to `main` (or a `v*` tag), it also publishes
+the packaged VSIX to the VS Code Marketplace; a `v*` tag additionally creates
+a GitHub Release with the VSIX attached.
+
+Publishing uses [Trusted Publishing](https://aka.ms/vsm/trustedpublishing) via
+GitHub Actions OIDC (`vsce publish --oidc`), so no PAT or Azure DevOps secret
+is needed. One-time setup in the Marketplace publisher management page:
+
+1. Sign in to <https://marketplace.visualstudio.com/manage> under the Microsoft
+   account that owns the `redwestdev` publisher.
+2. Open the publisher → **Trusted Publishing** → **Create**.
+3. Fill in the policy:
+   - **Repository owner**: `redwestdev`
+   - **Repository**: `tree-lint-vscode-extension`
+   - **Workflow**: `ci.yml`
+   - **Environment**: leave empty
+
+The publish job requests an OIDC token (`permissions: id-token: write`), which
+`@vscode/vsce` 4+ (Node.js 22+) exchanges for a short-lived Marketplace
+credential. On a tag push the tag name must match the `package.json` version
+(for example `v0.1.0`); a version that is already on the Marketplace is skipped
+by the pipeline.
+
+Release flow:
+
+```bash
+npm version patch   # updates package.json and creates the v* tag
+git push --follow-tags
+```
+
 ## Testing
 
 ```bash
