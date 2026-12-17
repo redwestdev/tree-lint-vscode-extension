@@ -2,7 +2,7 @@
   "name": "tree-lint-vscode",
   "displayName": "Tree-lint",
   "description": "Runs tree-lint scans for the current project and shows structure violations right inside VS Code.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "redwestdev",
   "license": "MIT",
   "repository": {
