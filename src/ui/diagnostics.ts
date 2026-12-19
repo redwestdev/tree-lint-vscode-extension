@@ -9,7 +9,8 @@ import type { ScanManager } from '../service/scanManager';
  * the severity color.
  */
 export class TreeLintDiagnostics implements vscode.Disposable {
-  private readonly collection = vscode.languages.createDiagnosticCollection('tree-lint');
+  private readonly collection =
+    vscode.languages.createDiagnosticCollection('tree-lint');
 
   dispose(): void {
     this.collection.dispose();
@@ -50,7 +51,8 @@ export class TreeLintDiagnostics implements vscode.Disposable {
 
       if (byUri.size > 0) {
         const entries: [vscode.Uri, vscode.Diagnostic[]][] = [];
-        for (const [key, diagnostics] of byUri) entries.push([vscode.Uri.file(key), diagnostics]);
+        for (const [key, diagnostics] of byUri)
+          entries.push([vscode.Uri.file(key), diagnostics]);
         this.collection.set(entries);
       }
     }

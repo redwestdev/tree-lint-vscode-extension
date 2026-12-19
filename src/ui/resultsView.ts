@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { TreeLintViolation, severityOf } from '../model/report';
+import { severityOf, type TreeLintViolation } from '../model/report';
 import type { ScanManager } from '../service/scanManager';
 import { getSettings, resolveConfigName } from '../settings';
 
@@ -65,7 +65,10 @@ export class TreeLintResultsView
       label = `Errors: ${errors}, warnings: ${warnings}`;
     }
 
-    const root = new ResultTreeItem(label, vscode.TreeItemCollapsibleState.Expanded);
+    const root = new ResultTreeItem(
+      label,
+      vscode.TreeItemCollapsibleState.Expanded,
+    );
     root.description = `Config: ${resolveConfigName(managers) ?? 'not found'}`;
     root.iconPath = failed ? new vscode.ThemeIcon('error') : undefined;
     root.children = managers.flatMap((manager) =>
@@ -78,11 +81,18 @@ export class TreeLintResultsView
 
   private violationItem(violation: TreeLintViolation): ResultTreeItem {
     const severity = severityOf(violation.type);
-    const item = new ResultTreeItem(violation.message, vscode.TreeItemCollapsibleState.None);
+    const item = new ResultTreeItem(
+      violation.message,
+      vscode.TreeItemCollapsibleState.None,
+    );
     item.description = vscode.workspace.asRelativePath(violation.path);
     item.tooltip = `${violation.type}: ${violation.message}\n${violation.path}`;
     item.iconPath = new vscode.ThemeIcon(
-      severity === 'error' ? 'error' : severity === 'warning' ? 'warning' : 'info',
+      severity === 'error'
+        ? 'error'
+        : severity === 'warning'
+          ? 'warning'
+          : 'info',
     );
     item.command = {
       command: 'tree-lint.revealViolation',

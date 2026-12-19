@@ -1,9 +1,13 @@
 import * as vscode from 'vscode';
-import { TreeLintSeverity } from '../model/report';
+import type { TreeLintSeverity } from '../model/report';
 import { isInside } from '../service/paths';
 import type { ScanManager } from '../service/scanManager';
 
-const BADGES: Record<TreeLintSeverity, string> = { error: 'E', warning: 'W', unknown: '?' };
+const BADGES: Record<TreeLintSeverity, string> = {
+  error: 'E',
+  warning: 'W',
+  unknown: '?',
+};
 const COLORS: Record<TreeLintSeverity, string> = {
   error: 'treeLint.error',
   warning: 'treeLint.warning',
@@ -14,7 +18,9 @@ const COLORS: Record<TreeLintSeverity, string> = {
  * Marks files and folders with violations — and every parent folder up to the
  * workspace root — with a severity-colored badge in the Explorer.
  */
-export class TreeLintExplorerDecorator implements vscode.FileDecorationProvider, vscode.Disposable {
+export class TreeLintExplorerDecorator
+  implements vscode.FileDecorationProvider, vscode.Disposable
+{
   private readonly onDidChangeDecorationsEmitter = new vscode.EventEmitter<
     vscode.Uri | vscode.Uri[] | undefined
   >();
@@ -30,7 +36,9 @@ export class TreeLintExplorerDecorator implements vscode.FileDecorationProvider,
     this.onDidChangeDecorationsEmitter.fire(undefined);
   }
 
-  provideFileDecoration(uri: vscode.Uri): vscode.ProviderResult<vscode.FileDecoration> {
+  provideFileDecoration(
+    uri: vscode.Uri,
+  ): vscode.ProviderResult<vscode.FileDecoration> {
     const manager = this.managers().find((candidate) =>
       isInside(candidate.folder.uri.fsPath, uri.fsPath),
     );

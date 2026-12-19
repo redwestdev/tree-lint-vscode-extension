@@ -1,18 +1,18 @@
-import { spawn } from "node:child_process";
+import { spawn } from 'node:child_process';
 import {
-  TreeLintConfigMissingException,
-  TreeLintException,
-  TreeLintReport,
   parseCliError,
   parseReport,
-} from "../model/report";
-import type { TreeLintSettings } from "../settings";
-import { resolveCommand } from "./commandResolver";
-import { resolveConfig } from "./configResolver";
+  TreeLintConfigMissingException,
+  TreeLintException,
+  type TreeLintReport,
+} from '../model/report';
+import type { TreeLintSettings } from '../settings';
+import { resolveCommand } from './commandResolver';
+import { resolveConfig } from './configResolver';
 
 export class ScanCancelledException extends TreeLintException {
   constructor() {
-    super("tree-lint scan cancelled");
+    super('tree-lint scan cancelled');
   }
 }
 
@@ -42,15 +42,15 @@ export async function scanProject(
   // file name, so a positional argument right after it would be consumed.
   const args = [
     ...resolved.arguments,
-    "scan",
+    'scan',
     basePath,
-    "--report",
-    "--group-by",
-    "path",
-    "--no-fail-on-error",
+    '--report',
+    '--group-by',
+    'path',
+    '--no-fail-on-error',
   ];
   const configured = settings.configPath.trim();
-  if (configured) args.push("--config-path", configured);
+  if (configured) args.push('--config-path', configured);
 
   const timeoutMs = Math.max(1, settings.timeoutSeconds) * 1000;
   const output = await spawnAndCapture(
@@ -61,7 +61,7 @@ export async function scanProject(
     signal,
   );
   if (output.timedOut) {
-    throw new TreeLintException("tree-lint scan timed out");
+    throw new TreeLintException('tree-lint scan timed out');
   }
 
   const stdout = output.stdout.trim();
@@ -71,7 +71,7 @@ export async function scanProject(
         failureMessage(output.exitCode, output.stderr.trim()),
       );
     }
-    throw new TreeLintException("tree-lint produced no report");
+    throw new TreeLintException('tree-lint produced no report');
   }
   return parseReport(stdout);
 }
@@ -79,10 +79,10 @@ export async function scanProject(
 function failureMessage(exitCode: number | null, stderr: string): string {
   const detail = parseCliError(stderr) ?? stderr;
   if (/configuration file not found/i.test(detail)) {
-    return "tree-lint config not found: create tree-lint.config.* in the project (run `tree-lint init`).";
+    return 'tree-lint config not found: create tree-lint.config.* in the project (run `tree-lint init`).';
   }
   if (/unknown option/i.test(detail)) {
-    return "The installed tree-lint does not support the `--report` flag. Update @redwestdev/tree-lint to 0.0.6 or newer.";
+    return 'The installed tree-lint does not support the `--report` flag. Update @redwestdev/tree-lint to 0.0.6 or newer.';
   }
   if (detail) return detail;
   return `tree-lint exited with code ${exitCode}`;
@@ -98,13 +98,13 @@ function spawnAndCapture(
   return new Promise<ProcessOutput>((resolve, reject) => {
     const child = spawn(program, args, {
       cwd,
-      env: { ...process.env, NO_COLOR: "1" },
-      stdio: ["ignore", "pipe", "pipe"],
+      env: { ...process.env, NO_COLOR: '1' },
+      stdio: ['ignore', 'pipe', 'pipe'],
       windowsHide: true,
     });
 
-    let stdout = "";
-    let stderr = "";
+    let stdout = '';
+    let stderr = '';
     let timedOut = false;
     let settled = false;
     let timer: NodeJS.Timeout | undefined;
@@ -114,7 +114,7 @@ function spawnAndCapture(
         clearTimeout(timer);
         timer = undefined;
       }
-      signal?.removeEventListener("abort", onAbort);
+      signal?.removeEventListener('abort', onAbort);
     }
 
     function finish(result: ProcessOutput): void {
@@ -133,32 +133,32 @@ function spawnAndCapture(
 
     function onAbort(): void {
       fail(new ScanCancelledException());
-      child.kill("SIGKILL");
+      child.kill('SIGKILL');
     }
 
     timer = setTimeout(() => {
       timedOut = true;
-      child.kill("SIGKILL");
+      child.kill('SIGKILL');
       finish({ stdout, stderr, exitCode: null, timedOut: true });
     }, timeoutMs);
 
     if (signal?.aborted) onAbort();
-    else signal?.addEventListener("abort", onAbort, { once: true });
+    else signal?.addEventListener('abort', onAbort, { once: true });
 
-    child.stdout?.on("data", (chunk) => {
+    child.stdout?.on('data', (chunk) => {
       stdout += String(chunk);
     });
-    child.stderr?.on("data", (chunk) => {
+    child.stderr?.on('data', (chunk) => {
       stderr += String(chunk);
     });
-    child.on("error", (error: NodeJS.ErrnoException) => {
+    child.on('error', (error: NodeJS.ErrnoException) => {
       const message =
-        error.code === "ENOENT"
+        error.code === 'ENOENT'
           ? `tree-lint not found: ${program} is neither on PATH nor in node_modules. Install @redwestdev/tree-lint or set the executable in the settings.`
           : `Failed to run tree-lint: ${error.message}`;
       fail(new TreeLintException(message, error));
     });
-    child.on("close", (code) => {
+    child.on('close', (code) => {
       finish({ stdout, stderr, exitCode: code, timedOut });
     });
   });

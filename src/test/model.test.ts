@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
-  TreeLintException,
   maxSeverity,
   parseCliError,
   parseReport,
   severityOf,
+  TreeLintException,
 } from '../model/report';
 
 describe('severity mapping', () => {
@@ -59,7 +59,9 @@ describe('parseReport', () => {
   });
 
   it('falls back missing counters and message lists to defaults', () => {
-    const report = parseReport('{"grouped":{"/p/a":{"warning":["w"]},"/p/b":null}}');
+    const report = parseReport(
+      '{"grouped":{"/p/a":{"warning":["w"]},"/p/b":null}}',
+    );
     expect(report.errors).toBe(0);
     expect(report.warnings).toBe(1);
     expect(report.violations).toHaveLength(1);
@@ -67,11 +69,15 @@ describe('parseReport', () => {
   });
 
   it('throws on invalid json with context', () => {
-    expect(() => parseReport('{not a json')).toThrowError(/Cannot parse tree-lint report/);
+    expect(() => parseReport('{not a json')).toThrowError(
+      /Cannot parse tree-lint report/,
+    );
   });
 
   it('rejects non-report json', () => {
-    expect(() => parseReport('{"error":"[Config Error]: boom"}')).toThrow(TreeLintException);
+    expect(() => parseReport('{"error":"[Config Error]: boom"}')).toThrow(
+      TreeLintException,
+    );
   });
 
   it('extracts the report from noisy stdout', () => {
@@ -93,16 +99,22 @@ done {ok}`;
 
     expect(report.roots).toEqual(['src']);
     expect(report.violations).toEqual([
-      { type: 'error', path: '/project/src/a', message: 'bad {nested} "quote"' },
+      {
+        type: 'error',
+        path: '/project/src/a',
+        message: 'bad {nested} "quote"',
+      },
     ]);
   });
 });
 
 describe('parseCliError', () => {
   it('unwraps the error payload', () => {
-    expect(parseCliError('{"error":"[Config Error]: Configuration file not found."}')).toBe(
-      '[Config Error]: Configuration file not found.',
-    );
+    expect(
+      parseCliError(
+        '{"error":"[Config Error]: Configuration file not found."}',
+      ),
+    ).toBe('[Config Error]: Configuration file not found.');
   });
 
   it('returns null for non-json or empty stderr', () => {
@@ -115,6 +127,8 @@ describe('parseCliError', () => {
 {"log":"step"}
 {"error":"[Config Error]: Configuration file not found."}
 `;
-    expect(parseCliError(noisy)).toBe('[Config Error]: Configuration file not found.');
+    expect(parseCliError(noisy)).toBe(
+      '[Config Error]: Configuration file not found.',
+    );
   });
 });

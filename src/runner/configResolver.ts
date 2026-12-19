@@ -32,7 +32,10 @@ export function findConfig(start: string): string | null {
  * An explicitly configured path wins even if the file does not exist yet
  * (the CLI reports that); otherwise the config is auto-detected.
  */
-export function resolveConfig(start: string, configuredPath: string): string | null {
+export function resolveConfig(
+  start: string,
+  configuredPath: string,
+): string | null {
   const configured = configuredPath.trim();
   if (configured) return configured;
   return findConfig(start);

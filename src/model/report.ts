@@ -1,15 +1,15 @@
-import { parseEmbeddedObjects } from "./embeddedJson";
+import { parseEmbeddedObjects } from './embeddedJson';
 
-export type TreeLintSeverity = "error" | "warning" | "unknown";
+export type TreeLintSeverity = 'error' | 'warning' | 'unknown';
 
 export function severityOf(type: string): TreeLintSeverity {
   switch (type.trim().toLowerCase()) {
-    case "error":
-      return "error";
-    case "warning":
-      return "warning";
+    case 'error':
+      return 'error';
+    case 'warning':
+      return 'warning';
     default:
-      return "unknown";
+      return 'unknown';
   }
 }
 
@@ -17,9 +17,9 @@ export function maxSeverity(
   a: TreeLintSeverity,
   b: TreeLintSeverity,
 ): TreeLintSeverity {
-  if (a === "error" || b === "error") return "error";
-  if (a === "warning" || b === "warning") return "warning";
-  return "unknown";
+  if (a === 'error' || b === 'error') return 'error';
+  if (a === 'warning' || b === 'warning') return 'warning';
+  return 'unknown';
 }
 
 export interface TreeLintViolation {
@@ -58,17 +58,17 @@ export class TreeLintException extends Error {
 
 export class TreeLintConfigMissingException extends TreeLintException {
   constructor() {
-    super("No tree-lint configuration file found");
+    super('No tree-lint configuration file found');
   }
 }
 
 function stringList(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
-  return value.filter((item): item is string => typeof item === "string");
+  return value.filter((item): item is string => typeof item === 'string');
 }
 
 function isReportObject(value: unknown): value is RawReport {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const raw = value as RawReport;
   return (
     raw.generatedAt !== undefined ||
@@ -99,37 +99,37 @@ export function parseReport(stdout: string): TreeLintReport {
   const violations: TreeLintViolation[] = [];
   if (
     raw.grouped &&
-    typeof raw.grouped === "object" &&
+    typeof raw.grouped === 'object' &&
     !Array.isArray(raw.grouped)
   ) {
     for (const [path, value] of Object.entries(
       raw.grouped as Record<string, unknown>,
     )) {
-      if (!path.trim() || !value || typeof value !== "object") continue;
+      if (!path.trim() || !value || typeof value !== 'object') continue;
       const group = value as RawSeverityGroup;
       for (const message of stringList(group.error)) {
-        violations.push({ type: "error", path, message });
+        violations.push({ type: 'error', path, message });
       }
       for (const message of stringList(group.warning)) {
-        violations.push({ type: "warning", path, message });
+        violations.push({ type: 'warning', path, message });
       }
     }
   }
 
   return {
-    generatedAt: typeof raw.generatedAt === "string" ? raw.generatedAt : "",
+    generatedAt: typeof raw.generatedAt === 'string' ? raw.generatedAt : '',
     roots: stringList(raw.root).filter((root) => root.trim().length > 0),
     errors:
-      typeof raw.errors === "number"
+      typeof raw.errors === 'number'
         ? raw.errors
         : violations.filter(
-            (violation) => severityOf(violation.type) === "error",
+            (violation) => severityOf(violation.type) === 'error',
           ).length,
     warnings:
-      typeof raw.warnings === "number"
+      typeof raw.warnings === 'number'
         ? raw.warnings
         : violations.filter(
-            (violation) => severityOf(violation.type) === "warning",
+            (violation) => severityOf(violation.type) === 'warning',
           ).length,
     violations,
   };
@@ -138,9 +138,9 @@ export function parseReport(stdout: string): TreeLintReport {
 export function parseCliError(stderr: string): string | null {
   const { values } = parseEmbeddedObjects(stderr);
   for (const value of values) {
-    if (!value || typeof value !== "object" || Array.isArray(value)) continue;
+    if (!value || typeof value !== 'object' || Array.isArray(value)) continue;
     const raw = value as { error?: unknown };
-    if (typeof raw.error === "string" && raw.error.trim()) {
+    if (typeof raw.error === 'string' && raw.error.trim()) {
       return raw.error.trim();
     }
   }
