@@ -1,5 +1,10 @@
 import * as path from 'node:path';
-import { TreeLintSeverity, TreeLintViolation, maxSeverity, severityOf } from '../model/report';
+import {
+  maxSeverity,
+  severityOf,
+  type TreeLintSeverity,
+  type TreeLintViolation,
+} from '../model/report';
 
 export interface AncestorIssue {
   severity: TreeLintSeverity;
@@ -54,7 +59,8 @@ export function buildAncestorIssues(
     let parent = dirnamePosix(normalize(key));
     while (parent) {
       const parentPath = normalize(parent);
-      if (parentPath === rootPath || !parentPath.startsWith(`${rootPath}/`)) break;
+      if (parentPath === rootPath || !parentPath.startsWith(`${rootPath}/`))
+        break;
 
       const existing = result.get(parentPath);
       result.set(

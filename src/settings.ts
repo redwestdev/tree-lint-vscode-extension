@@ -23,7 +23,10 @@ export function getSettings(): TreeLintSettings {
   return {
     mode: config.get<TreeLintMode>('mode', 'automatic'),
     scanOnSave: config.get<boolean>('scanOnSave', true),
-    showResultsOnViolations: config.get<boolean>('showResultsOnViolations', false),
+    showResultsOnViolations: config.get<boolean>(
+      'showResultsOnViolations',
+      false,
+    ),
     executablePath: config.get<string>('executablePath', ''),
     nodePath: config.get<string>('nodePath', ''),
     configPath: config.get<string>('configPath', ''),
@@ -31,7 +34,9 @@ export function getSettings(): TreeLintSettings {
   };
 }
 
-export function resolveConfigName(managers: readonly ConfigLocation[]): string | null {
+export function resolveConfigName(
+  managers: readonly ConfigLocation[],
+): string | null {
   const configured = getSettings().configPath.trim();
   if (configured) return path.basename(configured);
   for (const manager of managers) {

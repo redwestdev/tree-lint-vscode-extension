@@ -1,15 +1,15 @@
 import * as vscode from 'vscode';
 import {
-  TreeLintConfigMissingException,
-  TreeLintReport,
-  TreeLintSeverity,
-  TreeLintViolation,
   maxSeverity,
   severityOf,
+  TreeLintConfigMissingException,
+  type TreeLintReport,
+  type TreeLintSeverity,
+  type TreeLintViolation,
 } from '../model/report';
 import { ScanCancelledException, scanProject } from '../runner/runner';
 import type { TreeLintSettings } from '../settings';
-import { AncestorIssue, buildAncestorIssues, normalize } from './paths';
+import { type AncestorIssue, buildAncestorIssues, normalize } from './paths';
 
 export class ScanService {
   private readonly listeners = new Set<() => void>();
@@ -22,7 +22,10 @@ export class ScanService {
 
   constructor(private readonly basePath: string) {}
 
-  async scan(settings: TreeLintSettings, signal?: AbortSignal): Promise<TreeLintReport> {
+  async scan(
+    settings: TreeLintSettings,
+    signal?: AbortSignal,
+  ): Promise<TreeLintReport> {
     try {
       const report = await scanProject(this.basePath, settings, signal);
       this.lastReport = report;
@@ -74,7 +77,9 @@ export class ScanService {
 
   messagesFor(path: string): string[] {
     const key = this.normalize(path);
-    const exact = this.violationsByPath.get(key)?.map((violation) => violation.message) ?? [];
+    const exact =
+      this.violationsByPath.get(key)?.map((violation) => violation.message) ??
+      [];
     if (exact.length > 0) return exact;
     const issue = this.ancestorIssues.get(key);
     return issue ? [`${issue.count} tree-lint violation(s) inside`] : [];

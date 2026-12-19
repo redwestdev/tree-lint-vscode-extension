@@ -1,10 +1,10 @@
 import { spawn } from 'node:child_process';
 import {
-  TreeLintConfigMissingException,
-  TreeLintException,
-  TreeLintReport,
   parseCliError,
   parseReport,
+  TreeLintConfigMissingException,
+  TreeLintException,
+  type TreeLintReport,
 } from '../model/report';
 import type { TreeLintSettings } from '../settings';
 import { resolveCommand } from './commandResolver';
@@ -33,7 +33,11 @@ export async function scanProject(
     throw new TreeLintConfigMissingException();
   }
 
-  const resolved = resolveCommand(basePath, settings.executablePath, settings.nodePath);
+  const resolved = resolveCommand(
+    basePath,
+    settings.executablePath,
+    settings.nodePath,
+  );
   // The project path must come before --report: the flag takes an optional
   // file name, so a positional argument right after it would be consumed.
   const args = [
@@ -49,7 +53,13 @@ export async function scanProject(
   if (configured) args.push('--config-path', configured);
 
   const timeoutMs = Math.max(1, settings.timeoutSeconds) * 1000;
-  const output = await spawnAndCapture(resolved.program, args, basePath, timeoutMs, signal);
+  const output = await spawnAndCapture(
+    resolved.program,
+    args,
+    basePath,
+    timeoutMs,
+    signal,
+  );
   if (output.timedOut) {
     throw new TreeLintException('tree-lint scan timed out');
   }
@@ -57,7 +67,9 @@ export async function scanProject(
   const stdout = output.stdout.trim();
   if (!stdout) {
     if (output.exitCode !== 0) {
-      throw new TreeLintException(failureMessage(output.exitCode, output.stderr.trim()));
+      throw new TreeLintException(
+        failureMessage(output.exitCode, output.stderr.trim()),
+      );
     }
     throw new TreeLintException('tree-lint produced no report');
   }

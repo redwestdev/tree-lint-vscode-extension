@@ -16,7 +16,12 @@ describe('CommandResolver', () => {
   });
 
   it('runs a configured js executable through node', () => {
-    const resolved = resolveCommand(tempDir, '/tools/custom.js', '/usr/bin/node', false);
+    const resolved = resolveCommand(
+      tempDir,
+      '/tools/custom.js',
+      '/usr/bin/node',
+      false,
+    );
     expect(resolved.program).toBe('/usr/bin/node');
     expect(resolved.arguments).toEqual(['/tools/custom.js']);
   });
@@ -33,7 +38,14 @@ describe('CommandResolver', () => {
   });
 
   it('finds package cli js in project node_modules', async () => {
-    const cliJs = path.join(tempDir, 'node_modules', '@redwestdev', 'tree-lint', 'dist', 'cli.js');
+    const cliJs = path.join(
+      tempDir,
+      'node_modules',
+      '@redwestdev',
+      'tree-lint',
+      'dist',
+      'cli.js',
+    );
     await mkdir(path.dirname(cliJs), { recursive: true });
     await writeFile(cliJs, '#!/usr/bin/env node');
 
@@ -44,7 +56,14 @@ describe('CommandResolver', () => {
   });
 
   it('finds package cli js in parent directory for monorepos', async () => {
-    const cliJs = path.join(tempDir, 'node_modules', '@redwestdev', 'tree-lint', 'dist', 'cli.js');
+    const cliJs = path.join(
+      tempDir,
+      'node_modules',
+      '@redwestdev',
+      'tree-lint',
+      'dist',
+      'cli.js',
+    );
     await mkdir(path.dirname(cliJs), { recursive: true });
     await writeFile(cliJs, '#!/usr/bin/env node');
     const nestedProject = path.join(tempDir, 'apps', 'web');

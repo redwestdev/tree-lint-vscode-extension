@@ -14,7 +14,9 @@ function violations(relative: string, type: string): TreeLintViolation[] {
 
 describe('normalize', () => {
   it('normalizes absolute paths', () => {
-    expect(key('/project/src/components/ui')).toBe('/project/src/components/ui');
+    expect(key('/project/src/components/ui')).toBe(
+      '/project/src/components/ui',
+    );
     expect(normalize('/project/src/a/../b', root)).toBe('/project/src/b');
   });
 
@@ -30,7 +32,12 @@ describe('normalize', () => {
 describe('buildAncestorIssues', () => {
   it('marks all ancestors of a violating file', () => {
     const ancestors = buildAncestorIssues(
-      new Map([[key('src/components/ui/Ui.tsx'), violations('src/components/ui/Ui.tsx', 'error')]]),
+      new Map([
+        [
+          key('src/components/ui/Ui.tsx'),
+          violations('src/components/ui/Ui.tsx', 'error'),
+        ],
+      ]),
       root,
     );
 
@@ -59,7 +66,9 @@ describe('buildAncestorIssues', () => {
 
   it('directory violations also mark their parents', () => {
     const ancestors = buildAncestorIssues(
-      new Map([[key('src/components/ui'), violations('src/components/ui', 'warning')]]),
+      new Map([
+        [key('src/components/ui'), violations('src/components/ui', 'warning')],
+      ]),
       root,
     );
 
@@ -80,7 +89,9 @@ describe('buildAncestorIssues', () => {
 
   it('nothing is marked outside the project root', () => {
     const ancestors = buildAncestorIssues(
-      new Map([['/other/place/file.ts', violations('/other/place/file.ts', 'error')]]),
+      new Map([
+        ['/other/place/file.ts', violations('/other/place/file.ts', 'error')],
+      ]),
       root,
     );
 

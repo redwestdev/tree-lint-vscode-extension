@@ -17,18 +17,25 @@ describe('TreeLintConfigResolver', () => {
 
   it('finds config in the project directory', async () => {
     await writeFile(path.join(tempDir, 'tree-lint.config.json'), '{}');
-    expect(findConfig(tempDir)).toBe(path.join(tempDir, 'tree-lint.config.json'));
+    expect(findConfig(tempDir)).toBe(
+      path.join(tempDir, 'tree-lint.config.json'),
+    );
   });
 
   it('walks up to parent directories like monorepos', async () => {
     await writeFile(path.join(tempDir, 'tree-lint.config.json'), '{}');
     const nested = path.join(tempDir, 'apps', 'web');
     await mkdir(nested, { recursive: true });
-    expect(findConfig(nested)).toBe(path.join(tempDir, 'tree-lint.config.json'));
+    expect(findConfig(nested)).toBe(
+      path.join(tempDir, 'tree-lint.config.json'),
+    );
   });
 
   it('supports other config extensions', async () => {
-    await writeFile(path.join(tempDir, 'tree-lint.config.ts'), 'export default {}');
+    await writeFile(
+      path.join(tempDir, 'tree-lint.config.ts'),
+      'export default {}',
+    );
     expect(findConfig(tempDir)).toBe(path.join(tempDir, 'tree-lint.config.ts'));
   });
 
@@ -48,7 +55,9 @@ describe('TreeLintConfigResolver', () => {
 
   it('resolveConfig auto-detects when nothing is configured', async () => {
     await writeFile(path.join(tempDir, 'tree-lint.config.yaml'), 'root: []');
-    expect(resolveConfig(tempDir, '')).toBe(path.join(tempDir, 'tree-lint.config.yaml'));
+    expect(resolveConfig(tempDir, '')).toBe(
+      path.join(tempDir, 'tree-lint.config.yaml'),
+    );
   });
 
   it('resolveConfig returns null when nothing is configured and nothing found', () => {

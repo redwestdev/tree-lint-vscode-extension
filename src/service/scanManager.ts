@@ -2,7 +2,7 @@ import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { TreeLintConfigMissingException } from '../model/report';
 import { ScanCancelledException } from '../runner/runner';
-import { TreeLintSettings, getSettings } from '../settings';
+import { getSettings, type TreeLintSettings } from '../settings';
 import { isInside } from './paths';
 import { ScanService } from './scanService';
 
@@ -24,8 +24,12 @@ export class ScanManager implements vscode.Disposable {
     this.track(vscode.workspace.onDidSaveTextDocument, (document) => {
       if (this.isInProject(document.uri.fsPath)) this.scheduleSaveScan();
     });
-    this.track(vscode.workspace.onDidCreateFiles, (event) => this.onStructureEvents(event.files));
-    this.track(vscode.workspace.onDidDeleteFiles, (event) => this.onStructureEvents(event.files));
+    this.track(vscode.workspace.onDidCreateFiles, (event) =>
+      this.onStructureEvents(event.files),
+    );
+    this.track(vscode.workspace.onDidDeleteFiles, (event) =>
+      this.onStructureEvents(event.files),
+    );
     this.track(vscode.workspace.onDidRenameFiles, (event) =>
       this.onStructureEvents(event.files.map((file) => file.newUri)),
     );
@@ -104,7 +108,8 @@ export class ScanManager implements vscode.Disposable {
   }
 
   private onStructureEvents(uris: readonly vscode.Uri[]): void {
-    if (uris.some((uri) => this.isInProject(uri.fsPath))) this.scheduleAutoScan();
+    if (uris.some((uri) => this.isInProject(uri.fsPath)))
+      this.scheduleAutoScan();
   }
 
   private schedule(delayMs: number): void {
@@ -132,7 +137,11 @@ export class ScanManager implements vscode.Disposable {
       this.lastNotified = null;
       this.onDidScanEmitter.fire();
       const report = this.service.lastReport;
-      if (settings.showResultsOnViolations && report && report.violations.length > 0) {
+      if (
+        settings.showResultsOnViolations &&
+        report &&
+        report.violations.length > 0
+      ) {
         void vscode.commands.executeCommand('tree-lint.results.focus');
       }
     } catch (error) {
@@ -166,7 +175,9 @@ export class ScanManager implements vscode.Disposable {
     if (key === this.lastNotified) return;
     this.lastNotified = key;
     const show =
-      type === 'error' ? vscode.window.showErrorMessage : vscode.window.showInformationMessage;
+      type === 'error'
+        ? vscode.window.showErrorMessage
+        : vscode.window.showInformationMessage;
     void show(`${title}: ${message}`);
   }
 

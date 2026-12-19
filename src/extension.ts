@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { TreeLintViolation } from './model/report';
+import type { TreeLintViolation } from './model/report';
 import { ScanManager } from './service/scanManager';
 import { TreeLintDiagnostics } from './ui/diagnostics';
 import { TreeLintExplorerDecorator } from './ui/explorerDecorator';
@@ -65,7 +65,9 @@ export function activate(context: vscode.ExtensionContext): void {
         try {
           stat = await vscode.workspace.fs.stat(uri);
         } catch {
-          void vscode.window.showWarningMessage(`Tree-lint: path not found: ${violation.path}`);
+          void vscode.window.showWarningMessage(
+            `Tree-lint: path not found: ${violation.path}`,
+          );
           return;
         }
         if (stat.type === vscode.FileType.Directory) {
