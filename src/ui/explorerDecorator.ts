@@ -21,19 +21,20 @@ const COLORS: Record<TreeLintSeverity, string> = {
 export class TreeLintExplorerDecorator
   implements vscode.FileDecorationProvider, vscode.Disposable
 {
-  private readonly onDidChangeDecorationsEmitter = new vscode.EventEmitter<
+  private readonly onDidChangeFileDecorationsEmitter = new vscode.EventEmitter<
     vscode.Uri | vscode.Uri[] | undefined
   >();
-  readonly onDidChangeDecorations = this.onDidChangeDecorationsEmitter.event;
+  readonly onDidChangeFileDecorations =
+    this.onDidChangeFileDecorationsEmitter.event;
 
   constructor(private readonly managers: () => ScanManager[]) {}
 
   dispose(): void {
-    this.onDidChangeDecorationsEmitter.dispose();
+    this.onDidChangeFileDecorationsEmitter.dispose();
   }
 
   refresh(): void {
-    this.onDidChangeDecorationsEmitter.fire(undefined);
+    this.onDidChangeFileDecorationsEmitter.fire(undefined);
   }
 
   provideFileDecoration(
