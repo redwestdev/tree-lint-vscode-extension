@@ -73,6 +73,29 @@ describe('parseReport', () => {
   it('rejects non-report json', () => {
     expect(() => parseReport('{"error":"[Config Error]: boom"}')).toThrow(TreeLintException);
   });
+
+  it('extracts the report from noisy stdout', () => {
+    const noisy = `[tree-lint] scanning {project}...
+{"info":"starting"}
+some other output with } braces
+{
+  "generatedAt": "2026-01-01T00:00:00.000Z",
+  "root": ["src"],
+  "errors": 1,
+  "warnings": 0,
+  "grouped": {
+    "/project/src/a": {"error": ["bad {nested} \\"quote\\""], "warning": []}
+  }
+}
+done {ok}`;
+
+    const report = parseReport(noisy);
+
+    expect(report.roots).toEqual(['src']);
+    expect(report.violations).toEqual([
+      { type: 'error', path: '/project/src/a', message: 'bad {nested} "quote"' },
+    ]);
+  });
 });
 
 describe('parseCliError', () => {
@@ -85,5 +108,13 @@ describe('parseCliError', () => {
   it('returns null for non-json or empty stderr', () => {
     expect(parseCliError("error: unknown option '--report'")).toBeNull();
     expect(parseCliError('')).toBeNull();
+  });
+
+  it('extracts the error payload from noisy stderr', () => {
+    const noisy = `warning: something happened
+{"log":"step"}
+{"error":"[Config Error]: Configuration file not found."}
+`;
+    expect(parseCliError(noisy)).toBe('[Config Error]: Configuration file not found.');
   });
 });
